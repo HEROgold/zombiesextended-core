@@ -184,6 +184,34 @@ function ze.add_vanilla_shadows(animation, vanilla, frame_count)
   return animation
 end
 
+-- Whether `prototype` is a tier made by a ZombiesExtended mod (ze.copy_tier
+-- points every tier's icon at its own mod).
+local function is_ze_tier(prototype)
+  return type(prototype.icon) == "string" and prototype.icon:find("^__zombiesextended%-") ~= nil
+end
+
+-- The game refuses to load if an entity's next_upgrade target has a different
+-- collision mask. Some mods give our tiers a layer that the vanilla entity
+-- doesn't get (Construction Drones skips the vanilla electric mining drill by
+-- name). For each entity outside ZombiesExtended that upgrades to one of our
+-- tiers with a different mask, this removes the upgrade link and leaves both
+-- masks alone. Call from data-final-fixes.
+function ze.drop_mismatched_upgrades()
+  local mask_util = require("collision-mask-util")
+  for type_name, prototypes in pairs(data.raw) do
+    if defines.prototypes.entity[type_name] then
+      for _, prototype in pairs(prototypes) do
+        local target = prototype.next_upgrade and prototypes[prototype.next_upgrade]
+        if target and is_ze_tier(target) and not is_ze_tier(prototype)
+            and not util.table.compare(mask_util.get_mask(prototype), mask_util.get_mask(target)) then
+          log("ZombiesExtended: " .. prototype.name .. " no longer upgrades to " .. target.name .. ", their collision masks differ")
+          prototype.next_upgrade = nil
+        end
+      end
+    end
+  end
+end
+
 -- Registers a resource on Nauvis so the map generator places it.
 function ze.add_to_nauvis(resource_name)
   local nauvis = data.raw.planet and data.raw.planet.nauvis

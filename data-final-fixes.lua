@@ -1,3 +1,5 @@
+require("lib").drop_mismatched_upgrades()
+
 if deadlock then
   -- repeat this for every item you want crated
   deadlock.add_stack("gold-ore", "__zombiesextended-core__/graphics/icons/stacked-gold-ore.png", "deadlock-stacking-1", 64)

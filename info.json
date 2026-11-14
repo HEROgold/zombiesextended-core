@@ -8,7 +8,8 @@
     "dependencies": [
         "base >= 2.1.7",
         "heroic-library >= 2.9.0",
-        "?deadlock-beltboxes-loaders"
+        "?deadlock-beltboxes-loaders",
+        "(?) Construction_Drones_Forked"
     ],
     "description": "ZombiesExtended Core Mod - Adds a few core items to Factorio. This mod is still being tuned, please check the changelog before upgrading the mod. Ps. No Zombies are added.",
     "factorio_version": "2.1"
