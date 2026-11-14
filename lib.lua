@@ -49,11 +49,15 @@ function ze.unlock(tech, recipe)
 end
 
 -- Makes vanilla entity `name` upgrade to `next_name` in the upgrade planner.
--- `group` sets its fast_replaceable_group first; the tiers copied from it
--- inherit that group, so they all replace each other.
+-- The tiers copied from it inherit its fast_replaceable_group, so they all
+-- replace each other. `group` is only used when the entity has no group: an
+-- existing one may come from another mod (factorioplus regroups the poles),
+-- and overwriting it breaks that mod's own upgrade links.
 function ze.set_upgrade(type, name, next_name, group)
   local entity = EntityPrototype.get(name, type)
-  if group then entity.fast_replaceable_group = group end
+  if group and entity.fast_replaceable_group == nil then
+    entity.fast_replaceable_group = group
+  end
   entity:set_upgrade(next_name)
 end
 
