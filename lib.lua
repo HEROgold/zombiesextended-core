@@ -207,6 +207,34 @@ local function find_item(name)
   end
 end
 
+-- The game refuses to load if an entity and its next_upgrade target have
+-- different fast_replaceable_groups. Mods such as factorioplus move vanilla
+-- entities into another group after our tiers copied the old one (it puts
+-- big-electric-pole and substation in "electric-pole"). For each entity outside
+-- ZombiesExtended that upgrades to one of our tiers, this gives that tier and
+-- the rest of its chain the entity's group. Only our tiers change.
+-- Call from data-final-fixes, before drop_mismatched_upgrades.
+function ze.sync_upgrade_groups()
+  for type_name, prototypes in pairs(data.raw) do
+    if defines.prototypes.entity[type_name] then
+      for _, prototype in pairs(prototypes) do
+        local target = prototype.next_upgrade and prototypes[prototype.next_upgrade]
+        if target and is_ze_tier(target) and not is_ze_tier(prototype)
+            and target.fast_replaceable_group ~= prototype.fast_replaceable_group then
+          log("ZombiesExtended: " .. target.name .. " and the tiers after it join fast_replaceable_group "
+            .. tostring(prototype.fast_replaceable_group) .. " of " .. prototype.name)
+          local seen = {}
+          while target and is_ze_tier(target) and not seen[target.name] do
+            seen[target.name] = true
+            target.fast_replaceable_group = prototype.fast_replaceable_group
+            target = target.next_upgrade and prototypes[target.next_upgrade]
+          end
+        end
+      end
+    end
+  end
+end
+
 -- Space Age lets its machines craft some vanilla recipes (belts in the
 -- foundry, modules and solar panels in the electromagnetic plant) by giving
 -- them extra categories. This gives each tier recipe the categories of the

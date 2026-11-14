@@ -1,4 +1,5 @@
 local ze = require("lib")
+ze.sync_upgrade_groups()
 ze.drop_mismatched_upgrades()
 ze.copy_vanilla_recipe_categories()
 ze.copy_vanilla_item_sounds()
