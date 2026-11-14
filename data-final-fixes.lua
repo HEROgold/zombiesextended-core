@@ -1,4 +1,7 @@
-require("lib").drop_mismatched_upgrades()
+local ze = require("lib")
+ze.drop_mismatched_upgrades()
+ze.copy_vanilla_recipe_categories()
+ze.copy_vanilla_item_sounds()
 
 if deadlock then
   -- repeat this for every item you want crated

@@ -61,11 +61,12 @@ end
 -- Sets the names, icons, mining result, health and upgrade target that every
 -- tier shares, and returns (entity, item) for the caller to finish.
 -- opts: type, base, item_base (default base), mod, tier, subgroup, icon_dir.
+-- tier.art names the graphics files when they differ from tier.name.
 function ze.copy_tier(opts)
   local tier = opts.tier
   local entity = EntityPrototype.get(opts.base, opts.type):copy(tier.name):unwrap()
   local item = util.table.deepcopy(data.raw.item[opts.item_base or opts.base])
-  local icon = "__" .. opts.mod .. "__/graphics/" .. (opts.icon_dir or "icons") .. "/" .. tier.name .. ".png"
+  local icon = "__" .. opts.mod .. "__/graphics/" .. (opts.icon_dir or "icons") .. "/" .. (tier.art or tier.name) .. ".png"
 
   entity.icon, entity.icons = icon, nil
   entity.minable.result = tier.name
@@ -187,7 +188,80 @@ end
 -- Whether `prototype` is a tier made by a ZombiesExtended mod (ze.copy_tier
 -- points every tier's icon at its own mod).
 local function is_ze_tier(prototype)
-  return type(prototype.icon) == "string" and prototype.icon:find("^__zombiesextended%-") ~= nil
+  local icon = prototype.icon or (prototype.icons and prototype.icons[1] and prototype.icons[1].icon)
+  return type(icon) == "string" and icon:find("^__zombiesextended%-") ~= nil
+end
+
+-- The vanilla prototype a tier was built from: "ze-x-mk2" and "x-mk2" both
+-- map to "x". Returns nil when `table` has no such prototype.
+local function vanilla_base(table, name)
+  local base = name:gsub("^ze%-", ""):gsub("%-mk%d+$", "")
+  if base ~= name then return table[base] end
+end
+
+-- Item types, for looking up an item by name without knowing its type.
+local function find_item(name)
+  for type_name in pairs(defines.prototypes.item) do
+    local item = data.raw[type_name] and data.raw[type_name][name]
+    if item then return item end
+  end
+end
+
+-- Space Age lets its machines craft some vanilla recipes (belts in the
+-- foundry, modules and solar panels in the electromagnetic plant) by giving
+-- them extra categories. This gives each tier recipe the categories of the
+-- vanilla recipe it upgrades. Only lists that still include plain "crafting"
+-- are copied, so a tier never loses the assembler. Call from data-final-fixes.
+function ze.copy_vanilla_recipe_categories()
+  for name, recipe in pairs(data.raw.recipe) do
+    local result = recipe.results and recipe.results[1] and find_item(recipe.results[1].name)
+    local base = result and is_ze_tier(result) and vanilla_base(data.raw.recipe, name)
+    if base and base.categories and not recipe.categories and not recipe.category then
+      for _, category in pairs(base.categories) do
+        if category == "crafting" then
+          recipe.categories = util.table.deepcopy(base.categories)
+          break
+        end
+      end
+    end
+  end
+end
+
+local item_sounds = { "pick_sound", "drop_sound", "inventory_move_sound", "open_sound", "close_sound" }
+
+-- Tiers built from scratch instead of copied from vanilla have no item
+-- sounds. This copies each missing sound from the vanilla item the tier
+-- upgrades, or for equipment items from a vanilla equipment item.
+-- Call from data-final-fixes.
+function ze.copy_vanilla_item_sounds()
+  for type_name in pairs(defines.prototypes.item) do
+    for name, item in pairs(data.raw[type_name] or {}) do
+      if is_ze_tier(item) then
+        local base = vanilla_base(data.raw[type_name], name)
+        if not base and item.place_as_equipment_result then
+          base = data.raw.item["personal-roboport-equipment"]
+        end
+        -- Tiers with no vanilla namesake (assault and sniper rifles, the
+        -- cannon remote) borrow from a vanilla item of the same type.
+        if not base then
+          base = ({ gun = data.raw.gun["submachine-gun"], ammo = data.raw.ammo["firearm-magazine"],
+                    capsule = data.raw.capsule["grenade"] })[type_name]
+        end
+        -- Core's intermediates sound like their closest vanilla item.
+        if not base then
+          local closest = { ["gold-ore"] = "copper-ore", ["vibranium-ore"] = "iron-ore",
+                            ["gold-plate"] = "copper-plate", ["vibranium-plate"] = "iron-plate",
+                            ["plutonium"] = "uranium-235", ["complex-processing-unit"] = "processing-unit" }
+          base = closest[name] and data.raw.item[closest[name]]
+        end
+        for _, key in pairs(item_sounds) do
+          if base and base[key] and item[key] == nil then
+            item[key] = util.table.deepcopy(base[key])
+          end
+        end
+      end
+    end
+  end
 end
 
 -- The game refuses to load if an entity's next_upgrade target has a different
