@@ -1,3 +1,5 @@
+local ze = require("__zombiesextended-core__.lib")
+
 -- Complex Processing Unit
 
 local subgroup = "intermediate-product"
@@ -11,7 +13,7 @@ data:extend({
     type = "item",
     name = "complex-processing-unit",
     icon = "__zombiesextended-core__/graphics/icons/complex-processing-unit.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     subgroup = subgroup,
     order = "h1[complex-processing-unit]",
     stack_size = 200
@@ -23,11 +25,12 @@ data:extend({
     energy_required = 20,
     ingredients =
     {
-      {"processing-unit", 1},
-      {"advanced-circuit", 2},
-      {"gold-plate", 1},
+      {type = "item", name = "processing-unit", amount = 1},
+      {type = "item", name = "advanced-circuit", amount = 2},
+      {type = "item", name = "gold-plate", amount = 1},
     },
-    result = "complex-processing-unit"
+    results = ze.result("complex-processing-unit"),
+    allow_productivity = true
   },
   {
     type = "technology",
@@ -50,11 +53,8 @@ data:extend({
       },
       time = 30
     },
-    prerequisites = {"advanced-electronics-2"},
+    prerequisites = {"processing-unit"},
     order = "a-b-c"
   }
 })
 
-table.insert(data.raw["module"]["productivity-module"].limitation, "complex-processing-unit")
-table.insert(data.raw["module"]["productivity-module-2"].limitation, "complex-processing-unit")
-table.insert(data.raw["module"]["productivity-module-3"].limitation, "complex-processing-unit")

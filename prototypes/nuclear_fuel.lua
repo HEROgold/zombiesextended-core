@@ -1,3 +1,4 @@
+local ze = require("__zombiesextended-core__.lib")
 local science_t4 = {{"automation-science-pack",1},{"logistic-science-pack",1},{"chemical-science-pack",1},{"production-science-pack",1}}
 local science_t5 = {{"automation-science-pack",1},{"logistic-science-pack",1},{"chemical-science-pack",1},{"production-science-pack",1},{"utility-science-pack",1}}
 local science_t6 = {{"automation-science-pack",1},{"logistic-science-pack",1},{"chemical-science-pack",1},{"production-science-pack",1},{"utility-science-pack",1},{"space-science-pack",1}}
@@ -47,8 +48,9 @@ for x, nuclear_fuel in pairs(nuclear_fuel_items) do
         type = "recipe",
         name = nuclear_fuel.name,
         enabled = false,
-        ingredients = nuclear_fuel.ingredients,
-        result = nuclear_fuel.name
+        ingredients = ze.ingredients(nuclear_fuel.ingredients),
+        results = ze.result(nuclear_fuel.name),
+        allow_productivity = true
     },
     {
         type = "technology",
@@ -67,8 +69,4 @@ for x, nuclear_fuel in pairs(nuclear_fuel_items) do
         prerequisites = nuclear_fuel.technology.prereq,
         order = "a"
     }})
-        
-    table.insert(data.raw["module"]["productivity-module"].limitation, nuclear_fuel.name)
-    table.insert(data.raw["module"]["productivity-module-2"].limitation, nuclear_fuel.name)
-    table.insert(data.raw["module"]["productivity-module-3"].limitation, nuclear_fuel.name)
 end

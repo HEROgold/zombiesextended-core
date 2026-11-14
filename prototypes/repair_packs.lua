@@ -1,3 +1,4 @@
+local ze = require("__zombiesextended-core__.lib")
 local subgroup = "tool"
 
 if settings.startup["zombies-use-seperate-tab"].value == true then
@@ -10,7 +11,7 @@ data:extend({
         type = "repair-tool",
         name = "repair-pack-mk1",
         icon = "__zombiesextended-core__/graphics/icons/repair-pack-mk1.png",
-        icon_size = 64, icon_mipmaps = 4,
+        icon_size = 64,
         subgroup = subgroup,
         order = "c1",
         speed = 4,
@@ -21,7 +22,7 @@ data:extend({
         type = "repair-tool",
         name = "repair-pack-mk2",
         icon = "__zombiesextended-core__/graphics/icons/repair-pack-mk2.png",
-        icon_size = 64, icon_mipmaps = 4,
+        icon_size = 64,
         subgroup = subgroup,
         order = "c2",
         speed = 8,
@@ -32,7 +33,7 @@ data:extend({
         type = "repair-tool",
         name = "repair-pack-mk3",
         icon = "__zombiesextended-core__/graphics/icons/repair-pack-mk3.png",
-        icon_size = 64, icon_mipmaps = 4,
+        icon_size = 64,
         subgroup = subgroup,
         order = "c3",
         speed = 16,
@@ -45,10 +46,10 @@ data:extend({
         enabled = false,
         ingredients =
         {
-            {"repair-pack", 1},
-            {"gold-plate", 2},
+            {type = "item", name = "repair-pack", amount = 1},
+            {type = "item", name = "gold-plate", amount = 2},
         },
-        result = "repair-pack-mk1"
+        results = ze.result("repair-pack-mk1")
     },    
     {
         type = "recipe",
@@ -56,10 +57,10 @@ data:extend({
         enabled = false,
         ingredients =
         {
-            {"repair-pack-mk1", 1},
-            {"gold-plate", 6},
+            {type = "item", name = "repair-pack-mk1", amount = 1},
+            {type = "item", name = "gold-plate", amount = 6},
         },
-        result = "repair-pack-mk2"
+        results = ze.result("repair-pack-mk2")
     },    
     {
         type = "recipe",
@@ -67,10 +68,10 @@ data:extend({
         enabled = false,
         ingredients =
         {
-            {"repair-pack-mk2", 1},
-            {"gold-plate", 10},
+            {type = "item", name = "repair-pack-mk2", amount = 1},
+            {type = "item", name = "gold-plate", amount = 10},
         },
-        result = "repair-pack-mk3"
+        results = ze.result("repair-pack-mk3")
     },
     {
         type = "technology",

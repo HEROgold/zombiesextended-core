@@ -1,4 +1,5 @@
 local resource_autoplace = require("resource-autoplace")
+local ze = require("__zombiesextended-core__.lib")
 
 local ore_subgroup = "raw-resource"
 local plate_subgroup = "raw-material"
@@ -20,16 +21,17 @@ data:extend(
   {
     type = "recipe",
     name = "gold-plate",
-    category = "smelting",
+    categories = {"smelting"},
     energy_required = 3.2,
-    ingredients = {{"gold-ore", 5}},
-    result = "gold-plate"
+    ingredients = {{type = "item", name = "gold-ore", amount = 5}},
+    results = ze.result("gold-plate"),
+    allow_productivity = true
   },
   {
     type = "item",
     name = "gold-ore",
     icon = "__zombiesextended-core__/graphics/icons/gold-ore.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     subgroup = ore_subgroup,
     order = "h1[gold-ore]",
     stack_size = 50
@@ -38,7 +40,7 @@ data:extend(
     type = "item",
     name = "gold-plate",
     icon = "__zombiesextended-core__/graphics/icons/gold-plate.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     subgroup = plate_subgroup,
     order = "e-g[gold-plate]",
     stack_size = 100
@@ -47,30 +49,30 @@ data:extend(
     type = "resource",
     name = "gold-ore",
     icon = "__zombiesextended-core__/graphics/icons/gold-ore.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     flags = {"placeable-neutral"},
     order="a-b-e",
     tree_removal_probability = 0.7,
     tree_removal_max_distance = 32 * 32,
     walking_sound = {
       {
-        filename = "__base__/sound/walking/resources/ore-01.ogg",
+        filename = "__base__/sound/walking/resources/ore-1.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-02.ogg",
+        filename = "__base__/sound/walking/resources/ore-2.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-03.ogg",
+        filename = "__base__/sound/walking/resources/ore-3.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-04.ogg",
+        filename = "__base__/sound/walking/resources/ore-4.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-05.ogg",
+        filename = "__base__/sound/walking/resources/ore-5.ogg",
         volume = 0.4
       }
     },
@@ -98,20 +100,12 @@ data:extend(
     {
       sheet =
       {
-        filename = "__zombiesextended-core__/graphics/entity/gold-ore.png",
+        filename = "__zombiesextended-core__/graphics/entity/hr-gold-ore.png",
         priority = "extra-high",
-        size = 64,
+        size = 128,
         frame_count = 8,
         variation_count = 8,
-        hr_version =
-        {
-          filename = "__zombiesextended-core__/graphics/entity/hr-gold-ore.png",
-          priority = "extra-high",
-          size = 128,
-          frame_count = 8,
-          variation_count = 8,
-          scale = 0.5
-        }
+        scale = 0.5
       }
     },
     effect_animation_period = 5,
@@ -124,6 +118,4 @@ data:extend(
 }
 )
 
-table.insert(data.raw["module"]["productivity-module"].limitation, "gold-plate")
-table.insert(data.raw["module"]["productivity-module-2"].limitation, "gold-plate")
-table.insert(data.raw["module"]["productivity-module-3"].limitation, "gold-plate")
+ze.add_to_nauvis("gold-ore")

@@ -1,4 +1,5 @@
 local resource_autoplace = require("resource-autoplace")
+local ze = require("__zombiesextended-core__.lib")
 
 local ore_subgroup = "raw-resource"
 local plate_subgroup = "raw-material"
@@ -20,16 +21,17 @@ data:extend(
   {
     type = "recipe",
     name = "vibranium-plate",
-    category = "smelting",
+    categories = {"smelting"},
     energy_required = 12.8,
-    ingredients = {{"vibranium-ore", 20}},
-    result = "vibranium-plate"
+    ingredients = {{type = "item", name = "vibranium-ore", amount = 20}},
+    results = ze.result("vibranium-plate"),
+    allow_productivity = true
   },
   {
     type = "item",
     name = "vibranium-ore",
     icon = "__zombiesextended-core__/graphics/icons/vibranium-ore.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     subgroup = ore_subgroup,
     order = "h2[vibranium-ore]",
     stack_size = 50
@@ -38,7 +40,7 @@ data:extend(
     type = "item",
     name = "vibranium-plate",
     icon = "__zombiesextended-core__/graphics/icons/vibranium-plate.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     subgroup = plate_subgroup,
     order = "e-v[vibranium-plate]",
     stack_size = 100
@@ -54,23 +56,23 @@ data:extend(
     tree_removal_max_distance = 32 * 32,
     walking_sound = {
       {
-        filename = "__base__/sound/walking/resources/ore-01.ogg",
+        filename = "__base__/sound/walking/resources/ore-1.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-02.ogg",
+        filename = "__base__/sound/walking/resources/ore-2.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-03.ogg",
+        filename = "__base__/sound/walking/resources/ore-3.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-04.ogg",
+        filename = "__base__/sound/walking/resources/ore-4.ogg",
         volume = 0.4
       },
       {
-        filename = "__base__/sound/walking/resources/ore-05.ogg",
+        filename = "__base__/sound/walking/resources/ore-5.ogg",
         volume = 0.4
       }
     },
@@ -98,46 +100,27 @@ data:extend(
     {
       sheet = 
       {
-        filename = "__zombiesextended-core__/graphics/entity/vibranium-ore.png",
+        filename = "__zombiesextended-core__/graphics/entity/hr-vibranium-ore.png",
         priority = "extra-high",
-        size = 64,
+        size = 128,
         frame_count = 8,
         variation_count = 8,
-        hr_version =
-        {
-          filename = "__zombiesextended-core__/graphics/entity/hr-vibranium-ore.png",
-          priority = "extra-high",
-          size = 128,
-          frame_count = 8,
-          variation_count = 8,
-          scale = 0.5
-        }
+        scale = 0.5
       }
     },
     stages_effect =
     {
       sheet =
       {
-        filename = "__zombiesextended-core__/graphics/entity/vibranium-ore-glow.png",
+        filename = "__zombiesextended-core__/graphics/entity/hr-vibranium-ore-glow.png",
         priority = "extra-high",
-        width = 64,
-        height = 64,
+        width = 128,
+        height = 128,
         frame_count = 8,
         variation_count = 8,
+        scale = 0.5,
         blend_mode = "additive",
-        flags = {"light"},
-        hr_version =
-        {
-          filename = "__zombiesextended-core__/graphics/entity/hr-vibranium-ore-glow.png",
-          priority = "extra-high",
-          width = 128,
-          height = 128,
-          frame_count = 8,
-          variation_count = 8,
-          scale = 0.5,
-          blend_mode = "additive",
-          flags = {"light"}
-        }
+        flags = {"light"}
       }
     },
     effect_animation_period = 5,
@@ -150,6 +133,4 @@ data:extend(
 }
 )
 
-table.insert(data.raw["module"]["productivity-module"].limitation, "vibranium-plate")
-table.insert(data.raw["module"]["productivity-module-2"].limitation, "vibranium-plate")
-table.insert(data.raw["module"]["productivity-module-3"].limitation, "vibranium-plate")
+ze.add_to_nauvis("vibranium-ore")

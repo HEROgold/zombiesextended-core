@@ -1,3 +1,4 @@
+local ze = require("__zombiesextended-core__.lib")
 local subgroup = "intermediate-product"
 
 if settings.startup["zombies-use-seperate-tab"].value == true then
@@ -16,8 +17,8 @@ data:extend(
     icon_size = 64,
     ingredients =
     {
-        {"plutonium", 80},
-        {"uranium-235", 5}
+        {type = "item", name = "plutonium", amount = 80},
+        {type = "item", name = "uranium-235", amount = 5}
     },
     results = 
     {
@@ -26,13 +27,14 @@ data:extend(
     },    
     order = "r[uranium-processing]-d[plutonium-enrichment]",    
     subgroup = subgroup,
-    category = "centrifuging"
+    categories = {"centrifuging"},
+    allow_productivity = true
   },
   {
     type = "item",
     name = "plutonium",
     icon = "__zombiesextended-core__/graphics/icons/plutonium.png",
-    icon_size = 64, icon_mipmaps = 4,
+    icon_size = 64,
     subgroup = subgroup,
     order = "r[uranium-239]",
     stack_size = 50
@@ -65,6 +67,3 @@ data:extend(
 }
 )
 
-table.insert(data.raw["module"]["productivity-module"].limitation, "plutonium")
-table.insert(data.raw["module"]["productivity-module-2"].limitation, "plutonium")
-table.insert(data.raw["module"]["productivity-module-3"].limitation, "plutonium")

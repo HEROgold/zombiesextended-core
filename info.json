@@ -1,14 +1,14 @@
 {
     "name": "zombiesextended-core",
-    "version": "1.0.9",
+    "version": "2.0.0",
     "title": "ZombiesExtended Core",
     "author": "zombieland4942",
     "contact": "",
     "homepage": "https://github.com/Zombieland4942/zombiesextended-core",
     "dependencies": [
-        "base >= 1.1.0",
+        "base >= 2.1.7",
         "?deadlock-beltboxes-loaders"
     ],
     "description": "ZombiesExtended Core Mod - Adds a few core items to Factorio. This mod is still being tuned, please check the changelog before upgrading the mod. Ps. No Zombies are added.",
-    "factorio_version": "1.1"
+    "factorio_version": "2.1"
 }
