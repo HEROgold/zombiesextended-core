@@ -3,6 +3,7 @@ Version: 2.0.0
 Date: 2026-11-14
   Changes:
     - Ported to Factorio 2.1.
+    - Shared helpers in lib.lua now build on heroic-library (new dependency).
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.9
 Date: ????

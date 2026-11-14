@@ -1,7 +1,7 @@
 local ze = require("__zombiesextended-core__.lib")
 local subgroup = "tool"
 
-if settings.startup["zombies-use-seperate-tab"].value == true then
+if ze.separate_tab() then
   subgroup  = "ds-tools"
 end
 

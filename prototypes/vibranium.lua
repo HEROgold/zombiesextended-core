@@ -4,7 +4,7 @@ local ze = require("__zombiesextended-core__.lib")
 local ore_subgroup = "raw-resource"
 local plate_subgroup = "raw-material"
 
-if settings.startup["zombies-use-seperate-tab"].value == true then
+if ze.separate_tab() then
   ore_subgroup  = "ds-raw-resource"
   plate_subgroup = "ds-intermediates"
 end

@@ -1,36 +1,104 @@
--- Shared data-stage helpers for the ZombiesExtended mods.
+-- Shared data-stage helpers for the ZombiesExtended mods, built on heroic-library.
 -- Load with: local ze = require("__zombiesextended-core__.lib")
+local Recipe = require("__heroic-library__.recipe")
+local Tech = require("__heroic-library__.technology")
+local EntityPrototype = require("__heroic-library__.entity_prototype")
+
 local ze = {}
 
 -- Set to true to log every sprite swap. Used to check that the mod's
 -- sprite sheets still match the layout of the vanilla sprite they replace.
 ze.debug_sprites = false
 
--- Converts 1.1 shorthand ingredients ({"name", amount}) to the 2.x form.
--- Entries that already carry a type are kept as they are. Repeated names are
--- merged, because 2.x rejects a recipe that lists an ingredient twice.
-function ze.ingredients(list)
-  local out, seen = {}, {}
-  for _, entry in ipairs(list) do
-    local item = entry
-    if not entry.type then
-      item = { type = "item", name = entry[1] or entry.name, amount = entry[2] or entry.amount }
-    end
-    local key = item.type .. "/" .. item.name
-    if seen[key] then
-      seen[key].amount = seen[key].amount + item.amount
-    else
-      item = util.table.deepcopy(item)
-      seen[key] = item
-      out[#out + 1] = item
-    end
+-- Crafting time in seconds of each machine tier's recipe.
+ze.craft_time = { mk1 = 10, mk2 = 20, mk3 = 40, mk4 = 80 }
+
+-- Research ingredients per tier: tier 1 is red science, each tier adds the next pack.
+local packs = {
+  "automation-science-pack", "logistic-science-pack", "chemical-science-pack",
+  "production-science-pack", "utility-science-pack", "space-science-pack",
+}
+function ze.science(tier)
+  local out = {}
+  for i = 1, tier do
+    out[i] = { packs[i], 1 }
   end
   return out
+end
+
+-- Whether items go in the ZombiesExtended tab (startup setting from core).
+function ze.separate_tab()
+  return settings.startup["zombies-use-seperate-tab"].value == true
+end
+
+-- Converts 1.1 shorthand ingredients ({"name", amount}) to the 2.x form and
+-- merges repeated names, because 2.x rejects a recipe that lists an
+-- ingredient twice.
+function ze.ingredients(list)
+  return Recipe.merge_ingredients(Recipe.ingredients({ ingredients = list }))
 end
 
 -- Result list for a recipe that makes `amount` (default 1) of one item.
 function ze.result(name, amount)
   return { { type = "item", name = name, amount = amount or 1 } }
+end
+
+-- Adds an unlock-recipe effect for `recipe` to technology `tech`.
+function ze.unlock(tech, recipe)
+  Tech.unlock_recipe(tech, recipe)
+end
+
+-- Makes vanilla entity `name` upgrade to `next_name` in the upgrade planner.
+-- `group` sets its fast_replaceable_group first; the tiers copied from it
+-- inherit that group, so they all replace each other.
+function ze.set_upgrade(type, name, next_name, group)
+  local entity = EntityPrototype.get(name, type)
+  if group then entity.fast_replaceable_group = group end
+  entity:set_upgrade(next_name)
+end
+
+-- Copies the vanilla entity `base` and its item into a tier called `tier.name`.
+-- Sets the names, icons, mining result, health and upgrade target that every
+-- tier shares, and returns (entity, item) for the caller to finish.
+-- opts: type, base, item_base (default base), mod, tier, subgroup, icon_dir.
+function ze.copy_tier(opts)
+  local tier = opts.tier
+  local entity = EntityPrototype.get(opts.base, opts.type):copy(tier.name):unwrap()
+  local item = util.table.deepcopy(data.raw.item[opts.item_base or opts.base])
+  local icon = "__" .. opts.mod .. "__/graphics/" .. (opts.icon_dir or "icons") .. "/" .. tier.name .. ".png"
+
+  entity.icon, entity.icons = icon, nil
+  entity.minable.result = tier.name
+  entity.max_health = tier.health or entity.max_health
+  entity.next_upgrade = tier.next_upgrade
+
+  item.name = tier.name
+  item.icon, item.icons = icon, nil
+  item.place_result = tier.name
+  item.order = (item.order or "") .. (tier.order or "")
+  if opts.subgroup and ze.separate_tab() then
+    item.subgroup = opts.subgroup
+  end
+  return entity, item
+end
+
+-- The tech-locked recipe that crafts one of a tier. Reads tier.name,
+-- tier.ingredients and tier.craft_time or tier.energy_required. `extra` is
+-- merged into the recipe; extra.amount sets how many it makes.
+function ze.recipe(tier, extra)
+  extra = extra or {}
+  local recipe = {
+    type = "recipe",
+    name = tier.name,
+    enabled = false,
+    energy_required = tier.craft_time or tier.energy_required,
+    ingredients = ze.ingredients(tier.ingredients),
+    results = ze.result(tier.name, extra.amount),
+  }
+  for key, value in pairs(extra) do
+    if key ~= "amount" then recipe[key] = value end
+  end
+  return recipe
 end
 
 -- Points a copied vanilla sprite at a file shipped by a ZombiesExtended mod.

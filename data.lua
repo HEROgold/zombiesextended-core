@@ -1,7 +1,3 @@
-mk1_craft_time = 10
-mk2_craft_time = 20
-mk3_craft_time = 40
-mk4_craft_time = 80
 
 -- Misc
 require("prototypes.groups")
