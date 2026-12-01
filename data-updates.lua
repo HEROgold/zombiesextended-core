@@ -30,3 +30,7 @@ SchallAlienLoot_add_morph_recipes(name, spec)
 end
 end
 
+
+if mods["Voidcraft"] and mods["VoidBlock"] then
+  require("prototypes.voidcraft-ores")
+end

@@ -10,7 +10,9 @@
         "heroic-library >= 2.9.0",
         "?deadlock-beltboxes-loaders",
         "(?) Construction_Drones_Forked",
-        "(?) factorioplus"
+        "(?) factorioplus",
+        "(?) Voidcraft",
+        "(?) VoidBlock"
     ],
     "description": "ZombiesExtended Core Mod - Adds a few core items to Factorio. This mod is still being tuned, please check the changelog before upgrading the mod. Ps. No Zombies are added.",
     "factorio_version": "2.1"
