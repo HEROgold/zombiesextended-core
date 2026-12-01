@@ -31,6 +31,6 @@ end
 end
 
 
-if mods["Voidcraft"] and mods["VoidBlock"] then
-  require("prototypes.voidcraft-ores")
+if mods["Voidcraft"] then
+  require("prototypes.voidcraft")
 end
